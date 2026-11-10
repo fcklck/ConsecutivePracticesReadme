@@ -15,7 +15,7 @@ import ru.urfumobile.rickandmorty.domain.ProfileRepository
 import ru.urfumobile.rickandmorty.domain.ReminderScheduler
 import ru.urfumobile.rickandmorty.model.UserProfile
 
-data class EditProfileState(
+internal data class EditProfileState(
     val draft: UserProfile,
     val busy: Boolean = false,
     val error: String? = null,
@@ -23,7 +23,7 @@ data class EditProfileState(
     val cameraUri: String? = null,
 )
 
-class EditProfileViewModel(
+internal class EditProfileViewModel(
     private val repository: ProfileRepository,
     private val savedState: SavedStateHandle,
     private val reminders: ReminderScheduler,

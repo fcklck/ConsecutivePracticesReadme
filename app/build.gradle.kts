@@ -32,6 +32,8 @@ android {
 }
 
 dependencies {
+    implementation(project(":profile"))
+
     val composeBom = platform("androidx.compose:compose-bom:2024.09.03")
     implementation(composeBom)
     androidTestImplementation(composeBom)

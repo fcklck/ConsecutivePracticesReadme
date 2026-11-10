@@ -21,6 +21,7 @@ private val appColorScheme = lightColorScheme(
     surface = Color(0xFFF4F7F2),
     onBackground = Color(0xFF1B241E),
     onSurface = Color(0xFF1B241E),
+    onSurfaceVariant = AppColors.muted,
     primary = Color(0xFF3D7654),
     onPrimary = Color.White,
     secondary = Color(0xFFB9D8BF),
