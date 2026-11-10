@@ -9,7 +9,7 @@ import okhttp3.OkHttpClient
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.Retrofit
 import ru.urfumobile.rickandmorty.data.CharacterRepositoryImpl
-import ru.urfumobile.rickandmorty.data.ProfileRepositoryImpl
+import ru.urfumobile.profile.ProfileFeature
 import ru.urfumobile.rickandmorty.data.FavoriteRepositoryImpl
 import ru.urfumobile.rickandmorty.data.local.CharacterDatabase
 import ru.urfumobile.rickandmorty.data.local.FilterPreferences
@@ -20,9 +20,7 @@ import ru.urfumobile.rickandmorty.domain.ObserveFavoritesUseCase
 import ru.urfumobile.rickandmorty.domain.SetFavoriteUseCase
 import ru.urfumobile.rickandmorty.domain.GetCharactersUseCase
 import ru.urfumobile.rickandmorty.domain.GetCharacterUseCase
-import ru.urfumobile.rickandmorty.domain.ProfileRepository
 import ru.urfumobile.rickandmorty.model.FilterCache
-import ru.urfumobile.rickandmorty.notifications.LessonReminderScheduler
 
 class AppContainer(context: Context) {
     private val httpClient = OkHttpClient.Builder()
@@ -49,8 +47,7 @@ class AppContainer(context: Context) {
         context.getSharedPreferences("filters", Context.MODE_PRIVATE),
     )
     val filterCache = FilterCache(filterPreferences.read())
-    val profileRepository: ProfileRepository = ProfileRepositoryImpl(context, httpClient)
-    val reminderScheduler = LessonReminderScheduler(context)
+    val profile = ProfileFeature(context, httpClient)
     private val repository: CharacterRepository = CharacterRepositoryImpl(api)
     private val favorites: FavoriteRepository = FavoriteRepositoryImpl(database.favorites())
 

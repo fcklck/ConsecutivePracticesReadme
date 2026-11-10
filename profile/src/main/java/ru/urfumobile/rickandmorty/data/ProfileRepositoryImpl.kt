@@ -15,7 +15,7 @@ import okhttp3.Request
 import ru.urfumobile.rickandmorty.domain.ProfileRepository
 import ru.urfumobile.rickandmorty.model.UserProfile
 
-class ProfileRepositoryImpl(
+internal class ProfileRepositoryImpl(
     private val context: Context,
     private val client: OkHttpClient,
 ) : ProfileRepository {

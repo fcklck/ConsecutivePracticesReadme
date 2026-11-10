@@ -50,7 +50,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun EditProfileScreen(viewModel: EditProfileViewModel, onBack: () -> Unit) {
+internal fun EditProfileScreen(viewModel: EditProfileViewModel, onBack: () -> Unit) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     var photoDialog by remember { mutableStateOf(false) }
@@ -110,7 +110,7 @@ fun EditProfileScreen(viewModel: EditProfileViewModel, onBack: () -> Unit) {
                     Modifier.clickable(enabled = !state.busy) { photoDialog = true }
                         .semantics { contentDescription = "Изменить фото" },
                 )
-                Text("Нажмите на фото, чтобы заменить его", color = AppColors.muted)
+                Text("Нажмите на фото, чтобы заменить его", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(
                     value = state.draft.fullName,
                     onValueChange = { viewModel.edit(state.draft.copy(fullName = it)) },

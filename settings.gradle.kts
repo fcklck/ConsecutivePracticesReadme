@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "RickAndMortyCatalog"
-include(":app")
+include(":app", ":profile")

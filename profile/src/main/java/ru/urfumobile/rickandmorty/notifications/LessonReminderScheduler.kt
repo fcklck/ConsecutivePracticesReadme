@@ -8,7 +8,7 @@ import android.content.Intent
 import android.os.Build
 import ru.urfumobile.rickandmorty.domain.ReminderScheduler
 
-class LessonReminderScheduler(private val context: Context) : ReminderScheduler {
+internal class LessonReminderScheduler(private val context: Context) : ReminderScheduler {
     override fun schedule(triggerAtMillis: Long, fullName: String) {
         val alarms = context.getSystemService(AlarmManager::class.java)
         if (Build.VERSION.SDK_INT >= 31 && !alarms.canScheduleExactAlarms()) {

@@ -8,13 +8,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import ru.urfumobile.rickandmorty.domain.ProfileRepository
 
-data class ResumeState(
+internal data class ResumeState(
     val downloading: Boolean = false,
     val fileUri: String? = null,
     val error: String? = null,
 )
 
-class ProfileViewModel(private val repository: ProfileRepository) : ViewModel() {
+internal class ProfileViewModel(private val repository: ProfileRepository) : ViewModel() {
     val profile = repository.profile
     private val mutableState = MutableStateFlow(ResumeState())
     val resume = mutableState.asStateFlow()

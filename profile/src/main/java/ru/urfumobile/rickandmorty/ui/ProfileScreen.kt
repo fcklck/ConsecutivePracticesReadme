@@ -28,15 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import ru.urfumobile.rickandmorty.R
 import ru.urfumobile.rickandmorty.model.UserProfile
 
 @Composable
-fun ProfileScreen(
+internal fun ProfileScreen(
     profile: UserProfile,
     resume: ResumeState,
     onEdit: () -> Unit,
@@ -68,10 +67,10 @@ fun ProfileScreen(
                 textAlign = TextAlign.Center,
             )
             if (profile.fullName.isBlank()) {
-                Text("Нажмите на карандаш, чтобы заполнить профиль.", color = AppColors.muted)
+                Text("Нажмите на карандаш, чтобы заполнить профиль.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (profile.resumeUrl.isNotBlank()) {
-                Text(profile.resumeUrl, color = AppColors.muted, textAlign = TextAlign.Center)
+                Text(profile.resumeUrl, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
             if (profile.lessonTime.isNotBlank()) {
                 Text("Время любимой пары: ${profile.lessonTime}")
@@ -98,7 +97,7 @@ internal fun ProfilePhoto(uri: String, modifier: Modifier = Modifier) {
                 model = uri,
                 contentDescription = "Фото профиля",
                 contentScale = ContentScale.Crop,
-                error = painterResource(R.drawable.ic_launcher),
+                error = rememberVectorPainter(Icons.Default.Person),
                 modifier = Modifier.fillMaxSize(),
             )
         }

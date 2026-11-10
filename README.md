@@ -7,6 +7,18 @@
 - [Практика 5 — «Локальное хранение данных»](SUBMISSION_PRACTICE5.md): [сохранение фильтров](docs/practice5-filters.webm), [избранное без сети](docs/practice5-favorites.webm)
 - [Практика 6 — «Профиль»](SUBMISSION_PRACTICE6.md): профиль, фото из галереи/камеры и открытие PDF.
 - [Практика 7 — «Время любимой пары»](SUBMISSION_PRACTICE7.md): ввод времени, проверка формата и уведомление о начале пары.
+- [Практика 8 — «Многомодульность»](SUBMISSION_PRACTICE8.md): профиль вынесен в отдельную Android-библиотеку `profile`.
+
+### Практика 8 — структура модулей
+
+```mermaid
+flowchart LR
+    app["app: запуск, навигация, каталог"] --> profile["profile: профиль, редактирование, хранение, напоминания"]
+```
+
+`app` подключает `profile` через `implementation(project(":profile"))`.
+Модуль `profile` собирается отдельно и не зависит от `app`.
+[Описание реализации и проверки](SUBMISSION_PRACTICE8.md).
 
 ### Практика 7 — демонстрация
 
@@ -66,6 +78,6 @@
 3. [Локальное хранение данных](https://github.com/MobileDevelopmentUrfuAutumn2024/ConsecutivePracticesReadme/blob/main/Practice5.md)
 4. [Профиль](https://github.com/MobileDevelopmentUrfuAutumn2024/ConsecutivePracticesReadme/blob/main/Practice6.md)
 5. [Время любимой пары (Уведомления)](https://github.com/MobileDevelopmentUrfuAutumn2024/ConsecutivePracticesReadme/blob/main/Practice7.md)
-6. [Многомодульность](https://github.com/AndroidDevelopmentUrfuSpring25/ConsecutivePracticesReadme/blob/main/Practice%208.md)
+6. [Многомодульность](https://github.com/AndroidUrfuAutumn2025/ConsecutivePracticesReadme/blob/main/Practice%208.md)
 
 [Итоговый проект](https://github.com/MobileDevelopmentUrfuAutumn2024/ConsecutivePracticesReadme/blob/main/FinalProject.md)
