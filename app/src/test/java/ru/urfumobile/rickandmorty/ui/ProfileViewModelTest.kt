@@ -88,6 +88,7 @@ class ProfileViewModelTest {
         val repository = FakeProfileRepository()
         repository.profile.value = UserProfile("Никита", resumeUrl = "https://example.com/resume.pdf")
         val viewModel = ProfileViewModel(repository)
+        advanceUntilIdle()
         repository.fail = true
         viewModel.downloadResume()
         advanceUntilIdle()

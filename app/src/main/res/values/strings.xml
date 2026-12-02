@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Rick and Morty</string>
+    <string name="resume_download_title">Резюме</string>
 </resources>
