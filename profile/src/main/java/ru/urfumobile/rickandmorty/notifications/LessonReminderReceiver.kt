@@ -27,10 +27,10 @@ class LessonReminderReceiver : BroadcastReceiver() {
             launchIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val text = "$name, ваша любимая пара начинается!"
+        val text = context.getString(R.string.lesson_reminder_message, name)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_lesson_notification)
-            .setContentTitle("Время любимой пары")
+            .setContentTitle(context.getString(R.string.lesson_reminder_title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(openApp)
@@ -46,7 +46,11 @@ class LessonReminderReceiver : BroadcastReceiver() {
         fun notificationManager(context: Context): NotificationManager =
             context.getSystemService(NotificationManager::class.java).apply {
                 createNotificationChannel(
-                    NotificationChannel(CHANNEL_ID, "Любимая пара", NotificationManager.IMPORTANCE_HIGH),
+                    NotificationChannel(
+                        CHANNEL_ID,
+                        context.getString(R.string.lesson_reminder_channel),
+                        NotificationManager.IMPORTANCE_HIGH,
+                    ),
                 )
             }
     }

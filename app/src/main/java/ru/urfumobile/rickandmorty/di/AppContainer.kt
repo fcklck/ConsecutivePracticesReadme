@@ -47,7 +47,7 @@ class AppContainer(context: Context) {
         context.getSharedPreferences("filters", Context.MODE_PRIVATE),
     )
     val filterCache = FilterCache(filterPreferences.read())
-    val profile = ProfileFeature(context, httpClient)
+    val profile = ProfileFeature(context)
     private val repository: CharacterRepository = CharacterRepositoryImpl(api)
     private val favorites: FavoriteRepository = FavoriteRepositoryImpl(database.favorites())
 

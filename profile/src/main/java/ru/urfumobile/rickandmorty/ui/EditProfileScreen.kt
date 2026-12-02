@@ -7,13 +7,14 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -36,13 +38,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -53,13 +55,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 internal fun EditProfileScreen(viewModel: EditProfileViewModel, onBack: () -> Unit) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var photoDialog by remember { mutableStateOf(false) }
+    var photoDialog by rememberSaveable { mutableStateOf(false) }
     var pendingCameraUri by rememberSaveable { mutableStateOf<String?>(null) }
-    var accessGranted by remember { mutableStateOf(photoPermissions().any { context.hasPermission(it) }) }
-    val photoAccess = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
-        accessGranted = result.values.any { it }
-        if (!accessGranted) onBack()
-    }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let { viewModel.importPhoto(it.toString()) }
     }
@@ -70,9 +67,6 @@ internal fun EditProfileScreen(viewModel: EditProfileViewModel, onBack: () -> Un
     val cameraAccess = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) viewModel.prepareCamera()
         else viewModel.showError("Для съёмки разрешите доступ к камере.")
-    }
-    LaunchedEffect(Unit) {
-        if (!accessGranted) photoAccess.launch(photoPermissions())
     }
     LaunchedEffect(state.saved) { if (state.saved) onBack() }
     LaunchedEffect(state.cameraUri) {
@@ -99,7 +93,11 @@ internal fun EditProfileScreen(viewModel: EditProfileViewModel, onBack: () -> Un
             },
         )
     }) { padding ->
-        if (accessGranted) {
+        if (state.loading) {
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        } else {
             Column(
                 Modifier.padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -150,12 +148,21 @@ internal fun EditProfileScreen(viewModel: EditProfileViewModel, onBack: () -> Un
             title = { Text("Новое фото") },
             text = {
                 Column {
-                    TextButton(onClick = { photoDialog = false; gallery.launch("image/*") }) { Text("Галерея") }
-                    TextButton(onClick = {
-                        photoDialog = false
-                        if (context.hasPermission(Manifest.permission.CAMERA)) viewModel.prepareCamera()
-                        else cameraAccess.launch(Manifest.permission.CAMERA)
-                    }) { Text("Камера") }
+                    ListItem(
+                        headlineContent = { Text("Галерея") },
+                        modifier = Modifier.clickable(role = Role.Button) {
+                            photoDialog = false
+                            gallery.launch("image/*")
+                        },
+                    )
+                    ListItem(
+                        headlineContent = { Text("Камера") },
+                        modifier = Modifier.clickable(role = Role.Button) {
+                            photoDialog = false
+                            if (context.hasPermission(Manifest.permission.CAMERA)) viewModel.prepareCamera()
+                            else cameraAccess.launch(Manifest.permission.CAMERA)
+                        },
+                    )
                 }
             },
             confirmButton = { TextButton(onClick = { photoDialog = false }) { Text("Отмена") } },
@@ -165,11 +172,3 @@ internal fun EditProfileScreen(viewModel: EditProfileViewModel, onBack: () -> Un
 
 private fun Context.hasPermission(permission: String) =
     ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
-
-private fun photoPermissions(): Array<String> = when {
-    Build.VERSION.SDK_INT >= 34 -> arrayOf(
-        Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
-    )
-    Build.VERSION.SDK_INT >= 33 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
-    else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-}

@@ -3,12 +3,14 @@ package ru.urfumobile.rickandmorty.ui
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import java.io.IOException
 import java.time.Clock
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.urfumobile.rickandmorty.domain.ProfileRepository
@@ -17,6 +19,7 @@ import ru.urfumobile.rickandmorty.model.UserProfile
 
 internal data class EditProfileState(
     val draft: UserProfile,
+    val loading: Boolean = false,
     val busy: Boolean = false,
     val error: String? = null,
     val saved: Boolean = false,
@@ -29,14 +32,28 @@ internal class EditProfileViewModel(
     private val reminders: ReminderScheduler,
     private val clock: Clock = Clock.systemDefaultZone(),
 ) : ViewModel() {
+    private val restoredDraft = savedState.get<UserProfile>("draft")
     private val mutableState = MutableStateFlow(
-        EditProfileState(savedState["draft"] ?: repository.profile.value),
+        EditProfileState(restoredDraft ?: UserProfile(), loading = restoredDraft == null),
     )
     val state = mutableState.asStateFlow()
 
+    init {
+        if (restoredDraft == null) viewModelScope.launch {
+            try {
+                val profile = repository.profile.first()
+                mutableState.update { if (it.loading) it.copy(draft = profile, loading = false) else it }
+            } catch (error: IOException) {
+                mutableState.update {
+                    if (it.loading) it.copy(loading = false, error = "Не удалось загрузить профиль.") else it
+                }
+            }
+        }
+    }
+
     fun edit(profile: UserProfile) {
         savedState["draft"] = profile
-        mutableState.update { it.copy(draft = profile, error = null) }
+        mutableState.update { it.copy(draft = profile, loading = false, error = null) }
     }
 
     fun importPhoto(uri: String) = runOperation("Не удалось открыть фотографию.") {

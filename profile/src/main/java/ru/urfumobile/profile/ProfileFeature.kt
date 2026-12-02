@@ -14,7 +14,6 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import okhttp3.OkHttpClient
 import ru.urfumobile.rickandmorty.data.ProfileRepositoryImpl
 import ru.urfumobile.rickandmorty.notifications.LessonReminderScheduler
 import ru.urfumobile.rickandmorty.ui.EditProfileScreen
@@ -22,8 +21,8 @@ import ru.urfumobile.rickandmorty.ui.EditProfileViewModel
 import ru.urfumobile.rickandmorty.ui.ProfileScreen
 import ru.urfumobile.rickandmorty.ui.ProfileViewModel
 
-class ProfileFeature(context: Context, httpClient: OkHttpClient) {
-    private val repository = ProfileRepositoryImpl(context.applicationContext, httpClient)
+class ProfileFeature(context: Context) {
+    private val repository = ProfileRepositoryImpl(context.applicationContext)
     private val reminders = LessonReminderScheduler(context.applicationContext)
 
     @Composable

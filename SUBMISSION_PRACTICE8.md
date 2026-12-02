@@ -19,10 +19,10 @@
 
 Единственная точка входа для приложения — [`ProfileFeature`](profile/src/main/java/ru/urfumobile/profile/ProfileFeature.kt)
 с двумя Compose-экранами `Screen` и `EditScreen`. Навигация передаётся через callbacks, остальные классы реализации — `internal` (кроме системного receiver).
-Общий `OkHttpClient` передаётся при создании feature, поэтому скачивание PDF использует прежние сетевые настройки и Chucker.
+Модуль сам хранит профиль в DataStore и загружает PDF через системный DownloadManager.
 
 Цвета профиль получает через `MaterialTheme`, а уведомление открывает приложение через launcher intent без ссылки на `MainActivity`.
-Имена классов модели и receiver, ключи SharedPreferences и authority FileProvider сохранены для совместимости с предыдущей версией.
+Модель, файл DataStore и authority FileProvider совместимы с предыдущей версией. При обновлении также поддерживается перенос профиля из SharedPreferences.
 
 ## Проверки
 
