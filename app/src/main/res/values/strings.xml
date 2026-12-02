@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Rick and Morty</string>
+    <string name="resume_download_title">Резюме</string>
     <string name="lesson_reminder_title">Время любимой пары</string>
     <string name="lesson_reminder_message">%1$s, ваша любимая пара начинается!</string>
     <string name="lesson_reminder_channel">Любимая пара</string>

@@ -2,6 +2,11 @@
 
 package ru.urfumobile.rickandmorty.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,13 +29,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import coil.compose.AsyncImage
 import ru.urfumobile.rickandmorty.R
 import ru.urfumobile.rickandmorty.model.UserProfile
@@ -43,6 +54,13 @@ fun ProfileScreen(
     onResume: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    var downloadPermissionDenied by rememberSaveable { mutableStateOf(false) }
+    val downloadPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        downloadPermissionDenied = !granted
+        if (granted) onResume()
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -76,10 +94,26 @@ fun ProfileScreen(
             if (profile.lessonTime.isNotBlank()) {
                 Text("Время любимой пары: ${profile.lessonTime}")
             }
-            Button(onClick = onResume, enabled = profile.resumeUrl.isNotBlank() && !resume.downloading) {
+            Button(
+                enabled = profile.resumeUrl.isNotBlank() && !resume.downloading,
+                onClick = {
+                    val permission = Manifest.permission.WRITE_EXTERNAL_STORAGE
+                    if (Build.VERSION.SDK_INT <= 28 &&
+                        ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        downloadPermission.launch(permission)
+                    } else {
+                        downloadPermissionDenied = false
+                        onResume()
+                    }
+                },
+            ) {
                 Text(if (resume.downloading) "Скачивание…" else "Резюме")
             }
             if (resume.downloading) CircularProgressIndicator()
+            if (downloadPermissionDenied) {
+                Text("Разрешите сохранение файла, чтобы скачать резюме.", color = MaterialTheme.colorScheme.error)
+            }
             resume.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
     }

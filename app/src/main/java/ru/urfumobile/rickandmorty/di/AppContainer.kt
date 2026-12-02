@@ -49,7 +49,7 @@ class AppContainer(context: Context) {
         context.getSharedPreferences("filters", Context.MODE_PRIVATE),
     )
     val filterCache = FilterCache(filterPreferences.read())
-    val profileRepository: ProfileRepository = ProfileRepositoryImpl(context, httpClient)
+    val profileRepository: ProfileRepository = ProfileRepositoryImpl(context)
     val reminderScheduler = LessonReminderScheduler(context)
     private val repository: CharacterRepository = CharacterRepositoryImpl(api)
     private val favorites: FavoriteRepository = FavoriteRepositoryImpl(database.favorites())

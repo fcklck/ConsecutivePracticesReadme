@@ -7,41 +7,30 @@ import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import java.io.File
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import ru.urfumobile.rickandmorty.domain.ProfileRepository
 import ru.urfumobile.rickandmorty.model.UserProfile
 
 class ProfileRepositoryImpl(
     private val context: Context,
-    private val client: OkHttpClient,
 ) : ProfileRepository {
-    private val preferences = context.getSharedPreferences("profile", Context.MODE_PRIVATE)
-    private val current = MutableStateFlow(
-        UserProfile(
-            preferences.getString("name", "").orEmpty(),
-            preferences.getString("photo", "").orEmpty(),
-            preferences.getString("resume", "").orEmpty(),
-            preferences.getString("lesson_time", "").orEmpty(),
-        ),
-    )
-    override val profile = current.asStateFlow()
+    private val storage = context.profileDataStore
+    private val downloads = ResumeDownloader(context)
+    private val profileWrite = Mutex()
+    override val profile = storage.data
 
-    override suspend fun save(profile: UserProfile) = withContext(Dispatchers.IO) {
-        check(preferences.edit()
-            .putString("name", profile.fullName)
-            .putString("photo", profile.photoUri)
-            .putString("resume", profile.resumeUrl)
-            .putString("lesson_time", profile.lessonTime)
-            .commit())
-        current.value = profile
-        File(context.filesDir, "avatars").listFiles()
-            ?.filter { it.name != Uri.parse(profile.photoUri).lastPathSegment }
-            ?.forEach { it.delete() }
-        Unit
+    override suspend fun save(profile: UserProfile) {
+        profileWrite.withLock {
+            storage.updateData { profile }
+            withContext(Dispatchers.IO) {
+                val avatarName = Uri.parse(profile.photoUri).lastPathSegment
+                File(context.filesDir, "avatars").listFiles()
+                    ?.filter { it.name != avatarName }
+                    ?.forEach { it.delete() }
+            }
+        }
     }
 
     override suspend fun importPhoto(uri: String): String = withContext(Dispatchers.IO) {
@@ -69,25 +58,7 @@ class ProfileRepositoryImpl(
         fileUri(File(directory, "photo.jpg").apply { writeBytes(byteArrayOf()) })
     }
 
-    override suspend fun downloadResume(url: String): String = withContext(Dispatchers.IO) {
-        val directory = File(context.cacheDir, "resumes").apply { mkdirs() }
-        val file = File.createTempFile("resume_", ".pdf", directory)
-        try {
-            client.newCall(Request.Builder().url(url).build()).execute().use { response ->
-                check(response.isSuccessful)
-                requireNotNull(response.body).byteStream().use { input ->
-                    file.outputStream().use { input.copyTo(it) }
-                }
-            }
-            val header = ByteArray(5)
-            file.inputStream().use { it.read(header) }
-            require(header.contentEquals("%PDF-".toByteArray()))
-            fileUri(file)
-        } catch (error: Exception) {
-            file.delete()
-            throw error
-        }
-    }
+    override suspend fun downloadResume(url: String): String = downloads.download(url)
 
     private fun fileUri(file: File) =
         FileProvider.getUriForFile(context, "${context.packageName}.files", file).toString()
